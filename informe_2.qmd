@@ -1,0 +1,305 @@
+---
+title: "Programación: lenguaje R"
+author: "Valentina Ramírez (valramirezlo)"
+date: today
+format:
+  html:
+    toc: true
+    number-sections: true
+    theme: cosmo
+  pdf:
+    toc: true
+    toc-title: "Contenido"
+    number-sections: true
+    documentclass: scrreprt
+    geometry:
+      - top=25mm
+      - left=25mm
+      - right=25mm
+      - bottom=25mm
+---
+# Variables y tipos de datos
+
+## Ejercicio 1: Asignación de variables y operaciones básicas
+
+``` {r}
+## EJERCICIO 1
+
+# 1. Definición variables
+nombre_estacion <- "Páramo de Santurbán"
+latitud         <- 7.2514
+longitud        <- -72.9069
+elevacion       <- 3350
+esta_activa     <- TRUE
+
+# Ver en la terminal las variables creadas 
+print(nombre_estacion)
+print(latitud)
+print(longitud)
+print(elevacion)
+print(esta_activa)
+
+## 2.Crear una estructura de colección 
+coordenadas <- c(latitud, longitud)
+print (coordenadas)
+
+## 3.Crear diccionario 
+metadatos_estacion <- list (nombre= "Páramo de Santurban", latitud= -7.2514, longitud= -72.9069, elevacion= 3350, esta_activa= TRUE, coordenadas= c(latitud, longitud))
+print(metadatos_estacion)
+
+#Tipo de dato 
+class(metadatos_estacion)
+
+##4. Extracciones en una lista o diccioanrio 
+longitud_extraccion <- metadatos_estacion$coordenadas[2]
+print(longitud_extraccion)
+
+##5. Operador de incremento
+elevacion_real <- elevacion + 12.5
+cat(elevacion_real)
+
+##6.Impresión de mensajes
+mensaje <- paste("La estación",nombre_estacion,"se encuentra operativa en la longitud",longitud,"a una altura actualizada de",elevacion_real,"msnm")
+cat(mensaje)
+```
+
+### Preguntas 
+
+¿Qué índice numérico utilizaste para extraer la longitud de la colección y por qué ese número específicamente?
+
+**Respuesta:** Utilicé el índice numérico 2 para extraer la longitud porque en R los índices comienzan en 1 (indexación basada en 1). El valor de la longitud se encontraba en la segunda posición del vector, por lo que ese fue el índice seleccionado. 
+
+¿Qué error arrojaría el lenguaje si usas el índice del lenguaje opuesto (ej. usar 0 en R o 1 en Python buscando el primer elemento)?
+
+**Respuesta:** Cuando utilizo el índice 0, el error que me aparece es "Error: object 'longitud_paramo' not found", no lo encuentra dentro del vector creado, ya que en esas posición no existe nada. 
+
+## Ejercicio 2: Trabajando con strings
+
+``` {r}
+##1. Crear variable 
+registro_crudo <- "   sAnTuaRio de fAuna Y flora iGuaQue   "
+
+##2. Quitar espacios 
+registro_limpio <- trimws(registro_crudo)
+
+##3.Convertir a formato Título 
+#Convertir todo a minúsculas 
+registro_limpio <- tolower(registro_limpio)
+registro_final1 <- tools::toTitleCase(registro_limpio)
+
+## 4.Remplazar texto 
+registro_final2 <- gsub("Y", "y", registro_final1)
+cat(registro_final2)
+
+## 5. Imprimir reporte 
+cat("Reporte de Limpieza Toponímica:\n","\tRegistro Original:\"", registro_crudo, "\"\n","\tRegistro Limpio:\"", registro_final2, "\"\n","Estado:Listo para cruce espacial.\n")
+```
+
+### Preguntas 
+
+En términos de geoprocesamiento de bases de datos relacionales, ¿por qué es un paso crítico y obligatorio aplicar métodos de limpieza como |.strip ()| o |trimws()| antes de realizar uniones de tablas (Joins) basadas en nombres de municipios o regiones?
+
+**Respuesta:** Hacer este tipo de limpieza, es clave, debido a que los sitemas de bases de datos y SIG realizan comparaciones exactas, por lo que cualquier mínima diferencia, ya sea en tildes o mayúsculas/minúsculas, impiden que se ejecuten correctamente los procesamientos o se pueden generar sesgos en el análisis. 
+
+## Pregunta general 
+
+Explica brevemente la diferencia fundamental entre el uso de triples comillas """ en Python versus su uso en Julia.
+
+**Respuesta:** La diferencia en el uso de las triple comillas (**"""**), radica en cómo cada lenguaje maneja la **identación**; es decir, los espacios o tabs al inicio de las líneas, en cadenas multilínea. 
+En **Python**, la identación que se escribe, se incluye tal cual en la cadena resultante. Por su lado, **Julia** quita espacios de todas la líneas de código, quedan más legible cunado la cadena está dentro de funciones o bloques indentados. 
+
+# Estructuras de datos 
+
+## Ejercicio 1: Rutas de monitoreo (Tuplas y Listas)
+
+``` {r}
+#1. Definir Tuplas 
+punto_1 <- c(11.1198, -74.0321)
+punto_2 <- c(11.1250, -74.0280)
+punto_3 <- c(11.1302, -74.0215)
+#2.Crear una colección secuencial
+ruta_avistamiento <- list(punto_1, punto_2, punto_3)
+
+#3.Agregar 
+ultimo_reporte <- append(ruta_avistamiento, list(c(11.1355, -74.0150)))
+print(ultimo_reporte)
+
+#4. Extraer el último punto y guardarlo en una variable 
+ultimo_reporte2 <- ultimo_reporte[[length(ultimo_reporte)]]
+print(ultimo_reporte2)
+
+#5.Crear nueva lista/vector 
+elevaciones <- c(850.5, 920.0, 1050.2, 1180.8)
+
+#6.Calcular e imprimir la elevación maxíma 
+elevacion_max <- max(elevaciones)
+##Imprimir 
+cat("Elevación máxima:", elevacion_max, "metros\n")
+ ##Calcular número total de puntos visitados 
+num_total_puntos <- length(ultimo_reporte)
+##Imprimir 
+cat("Número total de puntos visitados:", num_total_puntos, "\n")
+```
+
+### Pregunta
+
+En términos de topología espacial y seguridad del código, ¿cuál es la ventaja de guardar las coordenadas individuales (X, Y) como Tuplas inmutables, pero guardar la ruta completa como una Lista mutable? ¿Qué pasaría si intentas modificar directamente la latitud del punto_1 usando punto_1[0] = 12.0000 en Python o Julia?
+
+**Respuesta:** La ventaja de las Tuplas es la protección que le dan al dato; debido a su inmutabilidad, protejen los datos de modificaciones accidentales. 
+Al tratarse de coordenadas, estas no se deben modificar después de registralas, por lo que las Tuplas son una muy buena alternativa.
+
+## Ejercicio 2: Metadatos y Ecosistemas (Diccionarios y Conjuntos)
+
+``` {r}
+#1.Crear un diccionario 
+pnn_tayrona <- list ("nombre"="PNN Tayrona", "area_hectareas"= 15000, "abierto_turismo"= TRUE, "ecosistemas"= c("Melgar", "Bosque seco", "Coral"))
+##Mostrar 
+str(pnn_tayrona)
+
+#2. Extraer clave, e imprimir resultado 
+fecha_creacion <- if (is.null(pnn_tayrona$fecha_creacion)) "Dato no disponible" else pnn_tayrona$fecha_creacion
+cat(sprintf("Fecha de creación: %s\n", fecha_creacion))
+
+#3.Actualizar diccionario
+pnn_tayrona$departamento <- "Magdalena"
+cat("Información actualizada:\n"); print(pnn_tayrona)
+
+#4. Convertir colección a conjunto, eliminar duplicados y gurdarlo
+observaciones_crudas <- c("Manglar", "Coral", "Bosque Seco", "Manglar", "Coral", "Matorral")
+observaciones_unicas <- unique(observaciones_crudas)
+print(observaciones_unicas)
+
+#5. Operación lógica de conjuntos 
+ecosistemas_oficiales <- pnn_tayrona$ecosistemas
+print(ecosistemas_oficiales)
+ecosistemas_observados <- observaciones_unicas
+print(ecosistemas_observados)
+##Intersección 
+ecosistemas_finales <- union(ecosistemas_observados, ecosistemas_oficiales)
+print (ecosistemas_finales)
+##Imprimir 
+cat("Ecosistemas oficiales avistados hoy:", paste(ecosistemas_finales, collapse = ", "),"\n")
+```
+
+### Pregunta
+
+En R, existe un debate constante entre usar c() o list(). Si estuvieras programando en R y necesitaras almacenar la lista de "ecosistemas" dentro de las propiedades del parque, ¿qué comando usarías para agrupar esos textos específicos y por qué?
+
+**Respuesta:** la opción recomendada sería usar un vector (|c()|), debido a que todos los elementos son del mismo tipo (texto/character); de mismo modo, es la forma estándar que se utiliza en bases de datos en **R**. 
+Utilizaría |list()| en caso de un diccionario, ya que compilo atributos adicionales. 
+
+## Pregunta general
+
+Explica brevemente la diferencia crítica en el comportamiento de extracción de rangos (slicing) si ejecutas ruta[1:3] en Python comparado con ejecutar el mismo código en R o Julia. ¿Cuántos elementos te devuelve cada uno y por qué?
+
+**Respuesta:** si ejecuto la ruta [1:3] en Python, se está excluyendo la posición 3, es decir que solo tomaria del 1 al 2 (dos elementos). Caso contrario en R y Julia, ya que ellos incluirían el 3, por lo que la extracción sería desde la posición 1 a la 3 (tres elementos). 
+
+# Operaciones con Cadenas de Texto (Strings)
+
+## Ejercicio 1: Limpieza de topónimos (PNN Macarena)
+
+``` {r}
+#1.Crear un diccionario 
+pnn_tayrona <- list ("nombre"="PNN Tayrona", "area_hectareas"= 15000, "abierto_turismo"= TRUE, "ecosistemas"= c("Melgar", "Bosque seco", "Coral"))
+##Mostrar 
+str(pnn_tayrona)
+
+#2. Extraer clave, e imprimir resultado 
+fecha_creacion <- if (is.null(pnn_tayrona$fecha_creacion)) "Dato no disponible" else pnn_tayrona$fecha_creacion
+cat(sprintf("Fecha de creación: %s\n", fecha_creacion))
+
+#3.Actualizar diccionario
+pnn_tayrona$departamento <- "Magdalena"
+cat("Información actualizada:\n"); print(pnn_tayrona)
+
+#4. Convertir colección a conjunto, eliminar duplicados y gurdarlo
+observaciones_crudas <- c("Manglar", "Coral", "Bosque Seco", "Manglar", "Coral", "Matorral")
+observaciones_unicas <- unique(observaciones_crudas)
+print(observaciones_unicas)
+
+#5. Operación lógica de conjuntos 
+ecosistemas_oficiales <- pnn_tayrona$ecosistemas
+print(ecosistemas_oficiales)
+ecosistemas_observados <- observaciones_unicas
+print(ecosistemas_observados)
+##Intersección 
+ecosistemas_finales <- union(ecosistemas_observados, ecosistemas_oficiales)
+print (ecosistemas_finales)
+##Imprimir 
+cat("Ecosistemas oficiales avistados hoy:", paste(ecosistemas_finales, collapse = ", "),"\n")
+
+## Operaciones con Cadenas de Texto (Strings)
+#Ejercicio 1:
+#Definir variable 
+registro_crudo1 <- "   pnn  seRRania de la mACaRena   "
+#Eliminar espacios en blanco 
+texto_sin_espacios <- trimws(registro_crudo1)
+texto_sin_espacios
+#Convertir a formato título 
+texto_titulo <- tolower(texto_sin_espacios)
+texto_titulo <- tools::toTitleCase(texto_titulo)
+texto_titulo
+#Función reemplazo para cambiar "Pnn" por "PNN"
+registro_oficial <- gsub("Pnn", "PNN", texto_titulo)
+registro_oficial
+#Calcular la longitud 
+longitud<- nchar(registro_oficial)
+#Imprimir reporte 
+mensaje<- sprintf("El área protegida limpia es: %s y su nombre tiene %d caracteres.", registro_oficial,longitud)
+cat(mensaje, "\n")
+```
+
+### Pregunta
+
+¿Por qué es una mala práctica depender únicamente de la función “Reemplazar” (`.replace()` / `gsub()`) para quitar espacios accidentales al inicio o final de un texto en bases de datos geográficas grandes, en lugar de usar funciones dedicadas como `strip()` o `trimws()`?
+
+**Respuesta:** se considera una mala práctica debido a que las funciones (`.replace()` / `gsub()`) eliminan todos los espacios, no solo los iniciales y finales; además, no basata con un solo `gsub()`, es necesario de 2 a 3 remplazos (incio, final y en algunos casos dobles espacios internos), por lo que incrementaría el tiempo de procesamiento. De igual forma, solo quitan espacios normales, por lo que no eliminan saltos de línea (`\n`) y tabulaciones (`\t`).
+Por su lado, `strip()` o `trimws()`, comunican claramente la intención, que es quitar bordes blancos. 
+
+## Ejercicio 2: Parseo de coordenadas y WKT (Volcán Galeras)
+
+``` {r}
+#Definir variable
+mensaje_sensor <- "ALERTA_SISMICA:1.221,-77.359:PROFUNDIDAD_5KM"
+#Función separación (Split)
+partes1 <- strsplit(mensaje_sensor, ":")[[1]]
+partes1
+partes2 <- unlist(strsplit(mensaje_sensor, ":"))
+partes2
+bloque_coords <- partes1[[2]]
+bloque_coords
+#Función separación (Split)
+coordenadas <- strsplit(bloque_coords, ",")[[1]]
+latitud <- coordenadas[1]
+latitud
+longitud <- coordenadas[2]
+longitud 
+# Convertir a formato numérico 
+latitud <- as.numeric(latitud)
+latitud
+longitud <- as.numeric(longitud)
+longitud
+# Cadena de texto en formato WKT 
+punto_WKT <- sprintf("PONIT(%.4f %.4f)", longitud, latitud)
+punto_WKT
+#Formatear 
+anomalia_area <- 1250000
+area_formateada <- format(anomalia_area, big.mark= ",", scientific = FALSE )
+area_formateada
+#Imprimir 
+cat("WKT generado:", punto_WKT, ".\n")
+cat("Área afectada:", area_formateada, "metros cuadrados.\n")
+```
+
+### Pregunta 
+
+En la creación de la geometría WKT, si omitieras el paso de convertir el texto extraído a número decimal (Float) y construyeras el WKT directamente concatenando los textos originales, ¿qué impacto tendría esto al intentar realizar un cálculo de distancia espacial dentro de PostGIS o QGIS posteriormente?
+
+**Respuesta:** al postGIS exigir punto (.) como separador original, se rechazaría, lanzando error, o la geomatría nunca se crearía. Por otro lado, al ser de tipo texto, no se podría ejecutar ningún cálculo. En conclusión, no sería un paso opcional, si no obligatorio. 
+
+## Pregunta general 
+
+Si decidiste resolver el Ejercicio 2 usando R, explica por qué fue necesario utilizar `unlist()` o los dobles corchetes `[[1]]` después de ejecutar la función strsplit. Si usaste Python o Julia, explica cómo se diferencia la salida de la función split en tu lenguaje respecto a R.
+
+**Respuesta:** se utilizó los bobles corchetes `[[1]]` o `unlist()` después de `strsplit()`, ya que este último devuelve o genera un objeto de tipo `list`, es decir una lista de un elmento. Por tal motivo, se usa `[[1]]` o `unlist()` ya que cumplen la función de extraer el vector de texto de adentro de la lista. 
+
